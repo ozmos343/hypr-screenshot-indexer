@@ -1,5 +1,5 @@
 import * as fs from "fs";
-import { config, getApiKey } from "./config";
+import { getApiKey, resolveModel } from "./config";
 
 export interface VisionAnalysis {
   slug: string;
@@ -31,7 +31,9 @@ export async function analyzeScreenshot(
   contextImagePath?: string
 ): Promise<VisionAnalysis> {
   const apiKey = getApiKey();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${config.model}:generateContent?key=${apiKey}`;
+  // Negotiated (or explicitly pinned) at call time; no baked-in name.
+  const model = await resolveModel(apiKey);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   const parts: Array<any> = [];
 

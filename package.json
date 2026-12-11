@@ -2,5 +2,9 @@
   "name": "screenshot-indexer",
   "version": "1.0.0",
   "type": "module",
-  "dependencies": {}
+  "dependencies": {},
+  "description": "Asynchronous semantic screenshot indexer for Hyprland, driven by Gemini Vision (model negotiated at runtime, never hardcoded)",
+  "scripts": {
+    "test": "bun test"
+  }
 }

@@ -2,7 +2,7 @@
 
 An asynchronous, zero-latency screenshot ingestion, vision summarization, and semantic search daemon for Arch Linux and Hyprland.
 
-`screenshot-indexer` intercepts Wayland screen captures, instantly copies them to your clipboard in under 100ms, and dispatches background workers that analyze the image with **Gemini 3.5 Flash-Lite Vision**, rename the file with descriptive semantic slugs, and index metadata into a local **SQLite FTS5 (Full-Text Search)** database.
+`screenshot-indexer` intercepts Wayland screen captures, instantly copies them to your clipboard in under 100ms, and dispatches background workers that analyze the image with **Gemini Vision** (model negotiated at runtime from Gemini's advertised model list — no model name is hardcoded), rename the file with descriptive semantic slugs, and index metadata into a local **SQLite FTS5 (Full-Text Search)** database.
 
 ---
 
@@ -13,7 +13,7 @@ An asynchronous, zero-latency screenshot ingestion, vision summarization, and se
   - The heavy vision analysis and indexing execute in an independent background worker (`nohup bun run ... &`), ensuring zero freeze or lag in your compositor.
 - **Context-Aware Multimodal Vision Analysis**:
   - When capturing a clipped area (`--clip`), the daemon takes a rapid full-screen context snapshot in `/tmp/` before launching `slurp`.
-  - Both the crop and the full context are provided to Gemini Flash-Lite Vision so it understands the wider application, active window, and workflow surrounding the crop.
+  - Both the crop and the full context are provided to Gemini Vision so it understands the wider application, active window, and workflow surrounding the crop.
   - The temporary context image is cleaned up immediately after analysis.
 - **Structured Storage Segregation**:
   - `~/ss/clip/`: Cropped / area captures.
@@ -60,7 +60,8 @@ An asynchronous, zero-latency screenshot ingestion, vision summarization, and se
 │   ├── config.ts             # Dynamic path and environment loader
 │   ├── db.ts                 # SQLite schema, FTS5 virtual table & indexer
 │   ├── search.ts             # FTS5 search formatter for dmenu/wofi
-│   ├── vision.ts             # Gemini 3.5 Flash-Lite multimodal analysis client
+│   ├── vision.ts             # Gemini multimodal analysis client
+│   ├── model_negotiation.ts  # Runtime model selection vs Gemini's models list (+ tests)
 │   └── worker.ts             # Background asynchronous ingestion worker
 ├── package.json
 ├── tsconfig.json
@@ -94,8 +95,11 @@ GEMINI_API_KEY=AIzaSy...your_gemini_api_key_here
 
 # Optional overrides:
 # SCREENSHOTS_DIR=/home/user/ss
-# SCREENSHOT_MODEL=gemini-3.5-flash-lite
+# SCREENSHOT_MODEL=<model-id>  # explicit pin; unset negotiates the
+#                              # cheapest sufficient advertised model
 ```
+
+**Model selection:** no model name is hardcoded. Unless `SCREENSHOT_MODEL` pins one explicitly, each worker negotiates against Gemini's models-list endpoint: general-purpose chat models only (`generateContent`, input ≥ 32,768 tokens, output ≥ 2,048 tokens, specialist embedding/image/audio/live families excluded — the call sends inline PNGs and needs a JSON reply), cheapest sufficient first. Gemini's list advertises neither pricing nor modalities, so "cheapest" follows the provider's tier vocabulary (lite-ish < flash < unmarked < pro-ish, stable before preview); see `src/model_negotiation.ts` for the full policy. The list is cached 24h on disk; a stale cache is used with a warning when offline, and with no cache the worker fails loudly (screenshot still saved, unindexed) rather than calling an invented name.
 
 ### 3. Configure Hyprland Bindings
 
