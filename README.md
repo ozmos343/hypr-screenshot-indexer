@@ -1,12 +1,12 @@
-# screenshot-indexer (Asynchronous Semantic Screenshot Engine)
+# screenshot-indexer (asynchronous semantic screenshot engine)
 
-An asynchronous, zero-latency screenshot ingestion, vision summarization, and semantic search daemon for Arch Linux and Hyprland.
+an asynchronous, zero-latency screenshot ingestion, vision summarization, and semantic search daemon for Arch Linux and Hyprland. screenshots go in as anonymous rectangles and come out with names, opinions, and a searchable past.
 
-`screenshot-indexer` intercepts Wayland screen captures, instantly copies them to your clipboard in under 100ms, and dispatches background workers that analyze the image with **Gemini Vision** (model negotiated at runtime from Gemini's advertised model list — no model name is hardcoded), rename the file with descriptive semantic slugs, and index metadata into a local **SQLite FTS5 (Full-Text Search)** database.
+`screenshot-indexer` intercepts Wayland screen captures, instantly copies them to your clipboard in under 100ms, and dispatches background workers that analyze the image with **Gemini Vision** (model negotiated at runtime from Gemini's advertised model list — no model name is hardcoded), rename the file with descriptive semantic slugs, and index metadata into a local **SQLite FTS5 (full-text search)** database. the clipboard never waits for the librarian; the librarian catches up in the background.
 
 ---
 
-## Key Features
+## key features
 
 - **Sub-100ms Clipboard Availability**:
   - Raw image bytes pipe into `wl-copy` immediately upon capture.
@@ -32,7 +32,7 @@ An asynchronous, zero-latency screenshot ingestion, vision summarization, and se
 
 ---
 
-## System Prerequisites
+## system prerequisites
 
 - **OS**: Arch Linux (or any Linux distribution running Hyprland under Wayland)
 - **Capture Utilities**:
@@ -48,7 +48,7 @@ An asynchronous, zero-latency screenshot ingestion, vision summarization, and se
 
 ---
 
-## Repository Structure
+## repository structure
 
 ```text
 ~/.config/hypr/screenshot-indexer/
@@ -72,23 +72,23 @@ An asynchronous, zero-latency screenshot ingestion, vision summarization, and se
 
 ---
 
-## Setup & Installation
+## setup & installation
 
-### 1. One-Step Automated Install (Recommended)
-You can clone the repository anywhere and run the installer:
+### 1. one-step automated install (recommended)
+clone the repository anywhere and run the installer — it does the linking, you do the watching:
 ```bash
 git clone https://github.com/<your-user>/screenshot-indexer.git
 cd screenshot-indexer
 ./install.sh
 ```
-The installer automatically:
+the installer automatically:
 - Checks system dependencies (`bun`, `grim`, `slurp`, `wl-copy`, `sqlite3`).
 - Links the repository into `~/.config/hypr/screenshot-indexer`.
 - Initializes destination directories (`~/ss/clip` and `~/ss/full`).
 - Generates a secure `~/.config/hypr/screenshot-indexer/.env` (mode `600`) if not already present.
 - Links `smart-screenshot`, `search-screenshots`, and `paste-clip-path` into `~/.local/bin/`.
 
-### 2. Configure Your API Key
+### 2. configure your API key
 Edit `~/.config/hypr/screenshot-indexer/.env`:
 ```ini
 GEMINI_API_KEY=AIzaSy...your_gemini_api_key_here
@@ -99,9 +99,9 @@ GEMINI_API_KEY=AIzaSy...your_gemini_api_key_here
 #                              # cheapest sufficient advertised model
 ```
 
-**Model selection:** no model name is hardcoded. Unless `SCREENSHOT_MODEL` pins one explicitly, each worker negotiates against Gemini's models-list endpoint: general-purpose chat models only (`generateContent`, input ≥ 32,768 tokens, output ≥ 2,048 tokens, specialist embedding/image/audio/live families excluded — the call sends inline PNGs and needs a JSON reply), cheapest sufficient first. Gemini's list advertises neither pricing nor modalities, so "cheapest" follows the provider's tier vocabulary (lite-ish < flash < unmarked < pro-ish, stable before preview); see `src/model_negotiation.ts` for the full policy. The list is cached 24h on disk; a stale cache is used with a warning when offline, and with no cache the worker fails loudly (screenshot still saved, unindexed) rather than calling an invented name.
+**model selection:** no model name is hardcoded. Unless `SCREENSHOT_MODEL` pins one explicitly, each worker negotiates against Gemini's models-list endpoint: general-purpose chat models only (`generateContent`, input ≥ 32,768 tokens, output ≥ 2,048 tokens, specialist embedding/image/audio/live families excluded — the call sends inline PNGs and needs a JSON reply), cheapest sufficient first. Gemini's list advertises neither pricing nor modalities, so "cheapest" follows the provider's tier vocabulary (lite-ish < flash < unmarked < pro-ish, stable before preview); see `src/model_negotiation.ts` for the full policy. The list is cached 24h on disk; a stale cache is used with a warning when offline, and with no cache the worker fails loudly (screenshot still saved, unindexed) rather than calling an invented name.
 
-### 3. Configure Hyprland Bindings
+### 3. configure Hyprland bindings
 
 #### Hyprland Lua (`~/.config/hypr/hyprland.lua`):
 ```lua
@@ -127,7 +127,7 @@ hl.bind(mainMod .. " + CONTROL + V", hl.dsp.exec_cmd("~/.local/bin/paste-clip-pa
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.local/bin/paste-clip-path"))
 ```
 
-#### Legacy Hyprland Config (`~/.config/hypr/hyprland.conf`):
+#### legacy Hyprland config (`~/.config/hypr/hyprland.conf`):
 ```ini
 # Area selection:
 bind = SUPER CONTROL, slash, exec, ~/.local/bin/smart-screenshot --clip --clipboard-only
@@ -145,14 +145,14 @@ bind = SUPER CONTROL, V, exec, ~/.local/bin/paste-clip-path
 bind = SUPER SHIFT, V, exec, ~/.local/bin/paste-clip-path
 ```
 
-Reload Hyprland:
+reload Hyprland, so it notices its new toys:
 ```bash
 hyprctl reload
 ```
 
 ---
 
-## Shortcut Reference
+## shortcut reference
 
 | Shortcut | Action | Destination / Behavior |
 | :--- | :--- | :--- |
@@ -165,6 +165,6 @@ hyprctl reload
 
 ---
 
-## License
+## license
 
-DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE (WTFPL). See [LICENSE](LICENSE) for details.
+DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE (WTFPL). see [LICENSE](LICENSE) for details. the license is the documentation voice already; it needed no help.
